@@ -1,15 +1,18 @@
-import { Fragment } from 'react'
 import PropTypes from 'prop-types'
 import { Post } from './Post.jsx'
 
 export function PostList({ posts = [] }) {
   return (
-    <div>
+    <div className='post-list'>
       {posts.map((post) => (
-        <Fragment key={`post-${post._id}`}>
-          <Post _id={post._id} title={post.title} author={post.author} />
-          <hr />
-        </Fragment>
+        <Post
+          key={post._id}
+          _id={post._id}
+          title={post.title}
+          author={post.author}
+          imageUrl={post.imageUrl}
+          likeCount={post.likeCount}
+        />
       ))}
     </div>
   )

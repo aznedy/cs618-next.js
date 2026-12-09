@@ -1,18 +1,17 @@
 import PropTypes from 'prop-types'
+import { PostForm } from './PostForm.jsx'
 
 export function CreatePost({ createPostAction }) {
   return (
-    <form action={createPostAction}>
-      <div>
-        <label htmlFor='title'>Title: </label>
-        <input type='text' name='title' id='title' required />
-      </div>
-      <br />
-      <textarea name='contents' id='contents' />
-      <br />
-      <br />
-      <input type='submit' value='Create' />
-    </form>
+    <div>
+      <h2>Add a recipe</h2>
+      <PostForm
+        idPrefix='create'
+        action={createPostAction}
+        submitLabel='Create'
+        pendingLabel='Creating...'
+      />
+    </div>
   )
 }
 

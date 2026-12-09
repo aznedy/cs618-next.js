@@ -6,18 +6,19 @@ export function Signup({ signupAction }) {
   const [state, formAction] = useFormState(signupAction, {})
   return (
     <form action={formAction}>
-      <div>
+      <h2>Sign Up</h2>
+      <div className='form-row'>
         <label htmlFor='username'>Username: </label>
         <input type='text' name='username' id='username' />
       </div>
-      <br />
-      <div>
+      <div className='form-row'>
         <label htmlFor='password'>Password: </label>
         <input type='password' name='password' id='password' />
       </div>
-      <br />
       <input type='submit' value='Sign Up' />
-      {state.error ? <strong> Error signing up: {state.error}</strong> : null}
+      {state.error ? (
+        <strong className='form-error'> Error signing up: {state.error}</strong>
+      ) : null}
     </form>
   )
 }

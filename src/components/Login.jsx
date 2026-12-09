@@ -6,18 +6,19 @@ export function Login({ loginAction }) {
   const [state, formAction] = useFormState(loginAction, {})
   return (
     <form action={formAction}>
-      <div>
+      <h2>Log In</h2>
+      <div className='form-row'>
         <label htmlFor='username'>Username: </label>
         <input type='text' name='username' id='username' />
       </div>
-      <br />
-      <div>
+      <div className='form-row'>
         <label htmlFor='password'>Password: </label>
         <input type='password' name='password' id='password' />
       </div>
-      <br />
       <input type='submit' value='Log In' />
-      {state.error ? <strong> Error logging in: {state.error}</strong> : null}
+      {state.error ? (
+        <strong className='form-error'> Error logging in: {state.error}</strong>
+      ) : null}
     </form>
   )
 }

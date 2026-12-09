@@ -1,13 +1,23 @@
 import 'server-only'
 import bcrypt from 'bcrypt'
 import jwt from 'jsonwebtoken'
+import { cookies } from 'next/headers'
 import { unstable_cache as cache } from 'next/cache'
 import { User } from '@/db/models'
 
 export async function createUser({ username, password }) {
+  if (!username || !password) {
+    throw new Error('username and password are required!')
+  }
   const hashedPassword = await bcrypt.hash(password, 10)
   const user = new User({ username, password: hashedPassword })
-  return await user.save()
+  try {
+    return await user.save()
+  } catch (err) {
+    // 11000 = MongoDB duplicate key, from the unique index on username
+    if (err.code === 11000) throw new Error('that username is already taken!')
+    throw err
+  }
 }
 
 export async function loginUser({ username, password }) {
@@ -28,21 +38,31 @@ export async function loginUser({ username, password }) {
 export const getUserInfoById = cache(
   async function getUserInfoById(userId) {
     const user = await User.findById(userId)
-    if (!user) throw new Error('user not found!')
+    if (!user) return null
     return { username: user.username }
   },
   ['users', 'getUserInfoById'],
 )
 
+// An expired or tampered token counts as logged out instead of crashing the page.
 export function getUserIdByToken(token) {
   if (!token) return null
-  const decodedToken = jwt.verify(token, process.env.JWT_SECRET)
-  return decodedToken.sub
+  try {
+    const decodedToken = jwt.verify(token, process.env.JWT_SECRET)
+    return decodedToken.sub
+  } catch {
+    return null
+  }
 }
 
 export async function getUserInfoByToken(token) {
   const userId = getUserIdByToken(token)
   if (!userId) return null
-  const user = await getUserInfoById(userId)
-  return user
+  return await getUserInfoById(userId)
+}
+
+// Reads the AUTH_TOKEN cookie of the current request. Works in server
+// components, server actions and route handlers.
+export function getCurrentUserId() {
+  return getUserIdByToken(cookies().get('AUTH_TOKEN')?.value)
 }

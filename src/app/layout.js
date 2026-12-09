@@ -1,18 +1,29 @@
+import './globals.css'
 import { cookies } from 'next/headers'
-import { Inter } from 'next/font/google'
+import { Roboto_Slab } from 'next/font/google'
 import Image from 'next/image'
+import Link from 'next/link'
 import logo from './logo.png'
+import { initDatabase } from '@/db/init'
 import { getUserInfoByToken } from '@/data/users'
 import { Navigation } from '@/components/Navigation'
+import { SocketNotifications } from '@/components/SocketNotifications'
 
-const inter = Inter({
+// next/font downloads the font at build time and serves it from our own
+// domain. `variable` exposes it as a CSS custom property for globals.css.
+const robotoSlab = Roboto_Slab({
   subsets: ['latin'],
   display: 'swap',
+  variable: '--font-roboto-slab',
 })
 
+// Pages fill in %s with their own title (see generateMetadata on posts/[id]).
 export const metadata = {
-  title: 'Full-Stack Next.js Blog',
-  description: 'A blog about React and Next.js',
+  title: {
+    default: 'McDuck Recipes Blog!',
+    template: '%s - McDuck Recipes Blog!',
+  },
+  description: 'A blog for sharing recipes.',
 }
 
 async function logoutAction() {
@@ -22,21 +33,28 @@ async function logoutAction() {
 
 export default async function RootLayout({ children }) {
   const token = cookies().get('AUTH_TOKEN')
+  await initDatabase()
   const user = await getUserInfoByToken(token?.value)
   return (
-    <html lang='en' className={inter.className}>
+    <html lang='en' className={robotoSlab.variable}>
       <body>
-        <Image
-          src={logo}
-          alt='Full-Stack Next.js Blog Logo'
-          width={500}
-          height={47}
-        />
-        <nav>
-          <Navigation username={user?.username} logoutAction={logoutAction} />
-        </nav>
-        <br />
-        <main>{children}</main>
+        <div className='site'>
+          <header className='site-header'>
+            <Link href='/'>
+              <Image src={logo} alt='CS618 logo' width={160} priority />
+            </Link>
+            <nav>
+              <Navigation
+                username={user?.username}
+                logoutAction={logoutAction}
+              />
+            </nav>
+          </header>
+          <hr />
+          <main>{children}</main>
+        </div>
+        {/* Client component: opens the Socket.IO connection in the browser */}
+        <SocketNotifications />
       </body>
     </html>
   )

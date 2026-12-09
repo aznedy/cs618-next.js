@@ -3,8 +3,8 @@ import PropTypes from 'prop-types'
 
 export function UserBar({ username, logoutAction }) {
   return (
-    <form action={logoutAction}>
-      <Link href='/create'>Create Post</Link> | Logged in as{' '}
+    <form action={logoutAction} className='user-bar'>
+      <Link href='/create'>Add Recipe</Link> | Logged in as{' '}
       <strong>{username}</strong> <button>Logout</button>
     </form>
   )
